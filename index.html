@@ -6,19 +6,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>英語重要事項データベース</title>
 <link rel="icon" href="favicon.ico" type="image/x-icon">
+<script>
+  /* テーマ: 保存した選択 → なければ OS の設定（読み込み時のちらつきを防ぐため CSS より前に置く） */
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (e) {}
+    document.documentElement.dataset.theme = saved
+      || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  })();
+</script>
 <style>
+  /* ---- 色（デザインシステムと同じトークン。ライトが標準、<html data-theme="dark"> でダーク） ---- */
+  :root, [data-theme="light"] {
+    color-scheme: light;
+    --bg: #f5f4f0; --surface: #ffffff;
+    --ink: #1a1a18; --ink-secondary: #5f5e5a; --ink-muted: #888780; --ink-faint: #b4b2a9;
+    --border: #dddbd2; --border-subtle: #eceae2;
+    --accent-bg: #e6f1fb; --accent-ink: #0c447c; --accent-border: #85b7eb;
+    --green-bg: #eaf3de; --green-ink: #3b6d11;
+    --amber-bg: #faeeda; --amber-ink: #633806;
+    --blue-ink: #185fa5;
+    --violet-bg: #eeedfe; --violet-ink: #3c3489;
+    --teal-bg: #e1f5ee; --teal-ink: #085041;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1a1a18; --surface: #262624;
+    --ink: #f5f4f0; --ink-secondary: #b4b2a9; --ink-muted: #939189; --ink-faint: #5f5e5a;
+    --border: #3b3a36; --border-subtle: #302f2c;
+    --accent-bg: #12304f; --accent-ink: #b5d4f4; --accent-border: #4a7cad;
+    --green-bg: #233314; --green-ink: #a9d07c;
+    --amber-bg: #3a2a12; --amber-ink: #efc584;
+    --blue-ink: #93c0f0;
+    --violet-bg: #2a2850; --violet-ink: #c2bdf7;
+    --teal-bg: #0f3228; --teal-ink: #86d6b8;
+  }
+
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Yu Gothic", sans-serif;
-    background: #f5f4f0;
-    color: #1a1a18;
+    background: var(--bg);
+    color: var(--ink);
     font-size: 15px;
     line-height: 1.6;
     min-height: 100vh;
   }
   header {
-    background: #fff;
-    border-bottom: 0.5px solid #dddbd2;
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
     padding: 1.25rem 1.5rem;
     position: sticky;
     top: 0;
@@ -27,7 +62,7 @@
   header h1 {
     font-size: 18px;
     font-weight: 500;
-    color: #1a1a18;
+    color: var(--ink);
     margin-bottom: 0.75rem;
   }
   .search-bar {
@@ -37,7 +72,7 @@
     margin-bottom: 0.75rem;
   }
   .search-icon {
-    color: #888780;
+    color: var(--ink-muted);
     flex-shrink: 0;
     width: 18px;
     height: 18px;
@@ -46,14 +81,14 @@
     flex: 1;
     font-size: 14px;
     padding: 7px 12px;
-    border: 0.5px solid #b4b2a9;
+    border: 0.5px solid var(--ink-faint);
     border-radius: 8px;
-    background: #f5f4f0;
-    color: #1a1a18;
+    background: var(--bg);
+    color: var(--ink);
     outline: none;
     transition: border-color 0.15s;
   }
-  .search-bar input:focus { border-color: #5f5e5a; background: #fff; }
+  .search-bar input:focus { border-color: var(--ink-secondary); background: var(--surface); }
   .clear-btn {
     display: inline-flex;
     align-items: center;
@@ -62,15 +97,15 @@
     font-size: 12px;
     font-family: inherit;
     padding: 7px 12px;
-    border: 0.5px solid #b4b2a9;
+    border: 0.5px solid var(--ink-faint);
     border-radius: 8px;
-    background: #fff;
-    color: #5f5e5a;
+    background: var(--surface);
+    color: var(--ink-secondary);
     cursor: pointer;
     transition: all 0.15s;
   }
   .clear-btn svg { width: 14px; height: 14px; }
-  .clear-btn:hover:not(:disabled) { border-color: #5f5e5a; color: #1a1a18; }
+  .clear-btn:hover:not(:disabled) { border-color: var(--ink-secondary); color: var(--ink); }
   .clear-btn:disabled { opacity: 0.4; cursor: default; }
   .filter-bar {
     display: flex;
@@ -82,25 +117,25 @@
     font-size: 12px;
     padding: 4px 12px;
     border-radius: 20px;
-    border: 0.5px solid #b4b2a9;
-    background: #fff;
+    border: 0.5px solid var(--ink-faint);
+    background: var(--surface);
     cursor: pointer;
-    color: #5f5e5a;
+    color: var(--ink-secondary);
     transition: all 0.15s;
     font-family: inherit;
   }
-  .chip:hover { border-color: #5f5e5a; color: #1a1a18; }
-  .chip.active { background: #e6f1fb; color: #0c447c; border-color: #85b7eb; }
+  .chip:hover { border-color: var(--ink-secondary); color: var(--ink); }
+  .chip.active { background: var(--accent-bg); color: var(--accent-ink); border-color: var(--accent-border); }
   .stats {
     font-size: 12px;
-    color: #888780;
+    color: var(--ink-muted);
     padding: 0 0 0.25rem;
   }
   .legend {
     font-size: 11px;
-    color: #888780;
+    color: var(--ink-muted);
     padding: 4px 0 0;
-    border-top: 0.5px solid #eceae2;
+    border-top: 0.5px solid var(--border-subtle);
     margin-top: 2px;
   }
   main {
@@ -109,15 +144,15 @@
     padding: 1rem 1rem 3rem;
   }
   .card {
-    background: #fff;
-    border: 0.5px solid #dddbd2;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
     border-radius: 12px;
     padding: 1rem 1.25rem;
     margin-bottom: 10px;
     cursor: pointer;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .card:hover { border-color: #888780; }
+  .card:hover { border-color: var(--ink-muted); }
   .card-header {
     display: flex;
     gap: 10px;
@@ -126,7 +161,7 @@
   }
   .card-num {
     font-size: 11px;
-    color: #b4b2a9;
+    color: var(--ink-faint);
     min-width: 22px;
     padding-top: 2px;
     flex-shrink: 0;
@@ -134,7 +169,7 @@
   .card-title {
     font-size: 15px;
     font-weight: 500;
-    color: #1a1a18;
+    color: var(--ink);
     flex: 1;
     display: flex;
     align-items: center;
@@ -148,16 +183,16 @@
     white-space: nowrap;
     font-weight: 400;
   }
-  .badge-syn  { background: #eaf3de; color: #3b6d11; }
-  .badge-phrase { background: #faeeda; color: #633806; }
-  .badge-prep { background: #e6f1fb; color: #185fa5; }
-  .badge-gram { background: #eeedfe; color: #3c3489; }
-  .badge-constr { background: #faeeda; color: #633806; }
-  .badge-word { background: #e1f5ee; color: #085041; }
+  .badge-syn  { background: var(--green-bg); color: var(--green-ink); }
+  .badge-phrase { background: var(--amber-bg); color: var(--amber-ink); }
+  .badge-prep { background: var(--accent-bg); color: var(--blue-ink); }
+  .badge-gram { background: var(--violet-bg); color: var(--violet-ink); }
+  .badge-constr { background: var(--amber-bg); color: var(--amber-ink); }
+  .badge-word { background: var(--teal-bg); color: var(--teal-ink); }
   .chevron {
     width: 16px;
     height: 16px;
-    color: #b4b2a9;
+    color: var(--ink-faint);
     margin-top: 2px;
     flex-shrink: 0;
     transition: transform 0.2s;
@@ -166,7 +201,7 @@
   .card-body {
     display: none;
     margin-top: 10px;
-    border-top: 0.5px solid #dddbd2;
+    border-top: 0.5px solid var(--border);
     padding-top: 10px;
   }
   .card.open .card-body { display: block; }
@@ -180,20 +215,20 @@
     font-size: 12px;
     padding: 3px 10px;
     border-radius: 12px;
-    background: #f5f4f0;
-    color: #5f5e5a;
+    background: var(--bg);
+    color: var(--ink-secondary);
     font-family: "SF Mono", "Fira Code", Consolas, monospace;
   }
   .sub-label {
     font-size: 12px;
-    color: #5f5e5a;
+    color: var(--ink-secondary);
     margin-top: 10px;
     margin-bottom: 2px;
     font-weight: 500;
   }
   .note {
     font-size: 13px;
-    color: #5f5e5a;
+    color: var(--ink-secondary);
     line-height: 1.75;
     margin-top: 6px;
     white-space: pre-wrap;
@@ -201,9 +236,30 @@
   .empty {
     text-align: center;
     padding: 3rem;
-    color: #b4b2a9;
+    color: var(--ink-faint);
     font-size: 14px;
   }
+  /* スクロールバーを画面になじませる（つまみは枠線と同じ色、レールは透明） */
+  html { scrollbar-color: var(--ink-faint) transparent; }
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--ink-faint);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: 20px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--ink-muted); }
+  .title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .theme-btn { padding: 5px 10px; }
+  .theme-btn .icon-sun { display: none; }
+  [data-theme="dark"] .theme-btn .icon-moon { display: none; }
+  [data-theme="dark"] .theme-btn .icon-sun { display: inline; }
   @media (max-width: 600px) {
     header { padding: 1rem; }
     main { padding: 0.75rem 0.75rem 3rem; }
@@ -214,7 +270,14 @@
 </head>
 <body>
 <header>
-  <h1>英語重要事項データベース</h1>
+  <div class="title-row">
+    <h1>英語重要事項データベース</h1>
+    <button type="button" class="clear-btn theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="ライト／ダーク表示を切り替え" title="ライト／ダーク表示を切り替え">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <span id="themeLabel">ダーク</span>
+    </button>
+  </div>
   <div class="search-bar">
     <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     <input type="text" id="searchInput" placeholder="キーワードで検索（日本語・英語）..." oninput="onSearchInput()">
@@ -243,7 +306,7 @@
        数値で記述（id:59）。引用符を付けない。現在 1〜76。
    ・K + 番号（例: "K1", "K2"…）: 重要構文。文字列で記述。現在 K1〜K6。
    ・a + 番号（例: "a1", "a2"…）: 授業内で扱った事項。文字列で記述。
-       現在 a1〜a147。次に追加する項目は a148 から。
+       現在 a1〜a162。次に追加する項目は a163 から。
    ・各系列とも 1 から始めて、欠番なしで連番にする。
        （各系列の最後の番号 + 1 を新しい項目に使う）
    ・項目を削除したら、後続の番号を詰めて欠番をなくす。
@@ -344,7 +407,7 @@ const data = [
   {id:69,cat:"語法",title:"result from ／ result in の用法",badge:"word",note:"A result from B「AはBから生じる」\nB result in A「Bは結果としてAになる、BはAを引き起こす」\n\n例: Illness often results from eating too much.\n  = Eating too much often results in illness."},
   {id:70,cat:"語法",title:"be familiar with ／ to の用法",badge:"word",note:"A be familiar with B「AはBに精通している、AはBをよく知っている」\nB be familiar to A「BはAにとって馴染み深い、BはAによく知られている」\n\n例: He is familiar with English.\n  = English is familiar to him."},
   {id:71,cat:"同意語表現",title:"「素晴らしい考えが思い浮かんだ」",badge:"phrase",items:["A bright idea occurred to me.","A bright idea struck me.","A bright idea hit me.","A bright idea flushed into my mind.","I struck on a bright idea.","I hit on a bright idea.","I thought of a bright idea.","I came up with a bright idea.","I conceived a bright idea."]},
-  {id:72,cat:"語彙",title:"反意語ペア",badge:"word",note:"cause - effect（原因 - 結果）\nends - means（目的 - 手段）\ndemand - supply（需要 - 供給）\nform - content（形式 - 内容）\ntheory - practice（理論 - 実践）\nabstract - concrete（抽象的 - 具体的）\nabsolute - relative（絶対的 - 相対的）\nsubjective - objective（主観的 - 客観的）\noptimistic - pessimistic（楽観的 - 悲観的）"},
+  {id:72,cat:"語彙",title:"反意語ペア",badge:"word",note:"cause - effect（原因 - 結果）\nends - means（目的 - 手段）\ndemand - supply（需要 - 供給）\nform - content（形式 - 内容）\ntheory - practice（理論 - 実践）\nabstract - concrete（抽象的 - 具体的）\nabsolute - relative（絶対的 - 相対的）\nsubjective - objective（主観的 - 客観的）\noptimistic - pessimistic（楽観的 - 悲観的）\nfertile - barren（肥えた - 不毛な）"},
   {id:73,cat:"語法",title:"prepare の用法",badge:"word",note:"prepare for the examination\n→「試験に向けて準備した（試験勉強をした）」\n\nprepare the examination\n→「試験を準備した（試験問題を作った）」\n\nprepare students for the examination\n→「生徒たちに試験勉強をさせた」"},
   {id:74,cat:"文法",title:"en- をつけると他動詞になる語",badge:"gram",note:"sharp → sharpen\ndeep → deepen\nlarge → enlarge\nable → enable\nlength → lengthen\nstrength → strengthen\ncourage → encourage\njoy → enjoy"},
   {id:75,cat:"文法",title:"-ed をつけると「〜を持った」の形容詞になる",badge:"gram",note:"a talented man（才能を持った人）\na one-eyed monster（一つ目の怪物）\na skilled man（技術を持った人）"},
@@ -503,7 +566,22 @@ const data = [
   {id:"a144",cat:"語法",title:"「～のうち1人」",badge:"word",note:"one out of ~ ／ one of ~「～のうち1人」"},
   {id:"a145",cat:"語法",title:"search for と search",badge:"word",note:"search for ~「～を捜索する」\nsearch ~「～を検査する」"},
   {id:"a146",cat:"同意語表現",title:"「逮捕する」",badge:"synonym",items:["arrest","apprehend"]},
-  {id:"a147",cat:"語彙",title:"adequate / accurate の名詞形",badge:"word",note:"形容詞 adequate → 名詞 adequacy\n形容詞 accurate → 名詞 accuracy"}
+  {id:"a147",cat:"語彙",title:"adequate / accurate の名詞形",badge:"word",note:"形容詞 adequate → 名詞 adequacy\n形容詞 accurate → 名詞 accuracy"},
+  {id:"a148",cat:"語彙",title:"at face value",badge:"word",note:"at face value「額面通り」「文字通り」= literally"},
+  {id:"a149",cat:"多義語",title:"sound の多義",badge:"word",note:"名詞:「音」\n動詞:（補語をとって）「Cのように聞こえる」\n形容詞:「健全な、しっかりとした」\n例: sound sleep = good sleep「熟睡」"},
+  {id:"a150",cat:"語彙",title:"futile",badge:"word",note:"futile「無駄な」「無益な」"},
+  {id:"a151",cat:"語彙",title:"spark joy",badge:"word",note:"spark joy「ときめく」"},
+  {id:"a152",cat:"語彙",title:"fall under the spell",badge:"word",note:"fall under the spell「魔法にかかる」"},
+  {id:"a153",cat:"語彙",title:"rearrange",badge:"word",note:"rearrange「並べ替える」"},
+  {id:"a154",cat:"語彙",title:"make good",badge:"word",note:"make good「償う」"},
+  {id:"a155",cat:"語彙",title:"take stock of",badge:"word",note:"take stock of「見直す」"},
+  {id:"a156",cat:"語法",title:"opt to V",badge:"word",note:"opt to V「Vすることを選ぶ」"},
+  {id:"a157",cat:"語彙",title:"profoundly",badge:"word",note:"profoundly = very（強調語）"},
+  {id:"a158",cat:"語彙",title:"live from hand to mouth",badge:"word",note:"live from hand to mouth = live paycheck\n「その日暮らしをする」"},
+  {id:"a159",cat:"語彙",title:"unsecured loans",badge:"word",note:"unsecured loans「無担保の借金」"},
+  {id:"a160",cat:"語彙",title:"at its heart",badge:"word",note:"at its heart「本質的には」"},
+  {id:"a161",cat:"語彙",title:"disparity",badge:"word",note:"disparity「相違、格差」"},
+  {id:"a162",cat:"同意語表現",title:"「～を取り扱う、～に対処する」",badge:"synonym",items:["address","treat","handle","deal with","cope with"]}
 ];
 
 const cats = ["すべて","同意語表現","前置詞","文法","多義語","語法","語彙","重要構文"];
@@ -616,6 +694,26 @@ document.getElementById("searchInput").addEventListener("keydown", e => {
   else e.target.blur();
 });
 
+// ライト／ダークの切り替え（選んだ表示は保存し、選んでいない間は OS の設定に従う）
+function updateThemeButton() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  document.getElementById("themeLabel").textContent = dark ? "ライト" : "ダーク";
+}
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch (e) {}
+  updateThemeButton();
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+  let saved = null;
+  try { saved = localStorage.getItem("theme"); } catch (err) {}
+  if (saved) return;
+  document.documentElement.dataset.theme = e.matches ? "dark" : "light";
+  updateThemeButton();
+});
+
+updateThemeButton();
 renderFilters();
 render();
 </script>
